@@ -1,0 +1,108 @@
+name: RTL to GDS
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unpack the agent and save it to the repo
+        run: |
+          if [ ! -f agent.py ]; then
+          base64 -d <<'END' | tar xzf -
+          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
+          UAAA
+          END
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add agent.py test_agent.py README.md counter
+          git commit -m "Add RTL-to-GDS agent v0"
+          git push
+          fi
+      - name: Run the agent
+        run: |
+          docker run --rm -v "$PWD":/work -w /work openroad/orfs:latest bash -c \
+            "apt-get update -qq && apt-get install -y -qq iverilog >/dev/null && python3 agent.py"
+      - name: Show the end of the logs if it failed
+        if: failure()
+        run: |
+          find runs -name '*.log' | xargs -r ls -t | head -1 | xargs -r tail -n 40
+      - name: Keep results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: results
+          path: runs/
